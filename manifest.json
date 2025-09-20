@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "RequestMaster",
+  "version": "0.1.0",
+  "description": "A Chrome extension to modify HTTP headers and URL query parameters using Declarative Net Request.",
+  "permissions": ["declarativeNetRequest", "storage"],
+  "declarative_net_request": {
+    "rule_resources": []
+  },
+  "background": {
+    "service_worker": "dist/background.js"
+  },
+  "options_page": "dist/options.html",
+  "action": {
+    "default_title": "RequestMaster Toggle"
+  }
+}

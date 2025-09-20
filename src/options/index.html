@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RequestMaster Options</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background: #f5f5f5;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .header {
+      padding: 20px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .tab {
+      padding: 15px 20px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: all 0.2s;
+    }
+    .tab.active {
+      border-bottom-color: #007bff;
+      color: #007bff;
+      font-weight: bold;
+    }
+    .tab-content {
+      padding: 20px;
+    }
+    .rule-list {
+      margin-bottom: 20px;
+    }
+    .rule-item {
+      display: flex;
+      align-items: center;
+      padding: 15px;
+      border: 1px solid #e0e0e0;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+    .rule-info {
+      flex: 1;
+    }
+    .rule-name {
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    .rule-details {
+      color: #666;
+      font-size: 14px;
+    }
+    .rule-actions {
+      display: flex;
+      gap: 10px;
+    }
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.2s;
+    }
+    .btn-primary {
+      background: #007bff;
+      color: white;
+    }
+    .btn-primary:hover {
+      background: #0056b3;
+    }
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background: #545b62;
+    }
+    .btn-success {
+      background: #28a745;
+      color: white;
+    }
+    .btn-success:hover {
+      background: #1e7e34;
+    }
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+    }
+    .btn-danger:hover {
+      background: #bd2130;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+    }
+    .modal-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 600px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    .modal-header h2 {
+      margin: 0;
+    }
+    .close {
+      cursor: pointer;
+      font-size: 24px;
+      color: #666;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: #ccc;
+      transition: .4s;
+      border-radius: 24px;
+    }
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+    input:checked + .slider {
+      background-color: #007bff;
+    }
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>RequestMaster</h1>
+      <p>Modify HTTP headers and URL parameters using Declarative Net Request</p>
+    </div>
+
+    <div class="tabs">
+      <div class="tab active" data-tab="headers">Header Rules</div>
+      <div class="tab" data-tab="params">URL/Param Rules</div>
+    </div>
+
+    <div id="headers-tab" class="tab-content">
+      <div class="rule-list" id="header-rules-list">
+        <!-- Header rules will be populated here -->
+      </div>
+      <button class="btn btn-primary" id="add-header-rule">Add Header Rule</button>
+    </div>
+
+    <div id="params-tab" class="tab-content" style="display: none;">
+      <div class="rule-list" id="param-rules-list">
+        <!-- Param rules will be populated here -->
+      </div>
+      <button class="btn btn-primary" id="add-param-rule">Add URL/Param Rule</button>
+    </div>
+  </div>
+
+  <!-- Rule Editor Modal -->
+  <div id="rule-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-title">Add Rule</h2>
+        <span class="close" id="modal-close">&times;</span>
+      </div>
+      <form id="rule-form">
+        <div class="form-group">
+          <label for="rule-name">Rule Name:</label>
+          <input type="text" id="rule-name" required>
+        </div>
+
+        <div class="form-group">
+          <label for="rule-enabled">
+            Enabled:
+            <label class="switch">
+              <input type="checkbox" id="rule-enabled" checked>
+              <span class="slider"></span>
+            </label>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="rule-priority">Priority:</label>
+          <input type="number" id="rule-priority" min="1" max="1000" value="1" required>
+        </div>
+
+        <div class="form-group">
+          <label for="rule-url-filter">URL Filter:</label>
+          <input type="text" id="rule-url-filter" placeholder="*.example.com/*">
+        </div>
+
+        <div class="form-group">
+          <label for="rule-regex-filter">Regex Filter:</label>
+          <input type="text" id="rule-regex-filter" placeholder=".*example\.com.*">
+        </div>
+
+        <div class="form-group">
+          <label for="rule-resource-types">Resource Types:</label>
+          <select id="rule-resource-types" multiple>
+            <option value="main_frame">Main Frame</option>
+            <option value="sub_frame">Sub Frame</option>
+            <option value="stylesheet">Stylesheet</option>
+            <option value="script">Script</option>
+            <option value="image">Image</option>
+            <option value="font">Font</option>
+            <option value="object">Object</option>
+            <option value="xmlhttprequest">XMLHttpRequest</option>
+            <option value="ping">Ping</option>
+            <option value="csp_report">CSP Report</option>
+            <option value="media">Media</option>
+            <option value="websocket">WebSocket</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="rule-methods">HTTP Methods:</label>
+          <select id="rule-methods" multiple>
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="DELETE">DELETE</option>
+            <option value="PATCH">PATCH</option>
+            <option value="HEAD">HEAD</option>
+            <option value="OPTIONS">OPTIONS</option>
+          </select>
+        </div>
+
+        <div id="header-operations" style="display: none;">
+          <h3>Header Operations</h3>
+          <div id="header-ops-list">
+            <!-- Header operations will be added here -->
+          </div>
+          <button type="button" class="btn btn-secondary" id="add-header-op">Add Header Operation</button>
+        </div>
+
+        <div id="param-operations" style="display: none;">
+          <h3>URL Parameter Operations</h3>
+          <div id="param-ops-list">
+            <!-- Param operations will be added here -->
+          </div>
+          <button type="button" class="btn btn-secondary" id="add-param-op">Add Parameter Operation</button>
+        </div>
+
+        <div style="margin-top: 20px;">
+          <button type="submit" class="btn btn-success" id="save-rule">Save Rule</button>
+          <button type="button" class="btn btn-secondary" id="cancel-rule">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="index.ts"></script>
+</body>
+</html>
